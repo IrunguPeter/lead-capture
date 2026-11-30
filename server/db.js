@@ -9,7 +9,7 @@ const pool = new Pool({
   database: process.env.PG_DATABASE || 'leads',
 });
 
-export async function query(text, params = []) {
+async function query(text, params = []) {
   const start = Date.now();
   const res = await pool.query(text, params);
   const duration = Date.now() - start;
