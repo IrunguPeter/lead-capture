@@ -1,7 +1,7 @@
 // Lead Capture — Express API server (PostgreSQL)
 import express from 'express';
 import cors from 'cors';
-import { query, init, normalizeSite, normalizeLead } from './db.js';
+import pool, { query, init, normalizeSite, normalizeLead } from './db.js';
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -215,16 +215,16 @@ app.get('/api/stats', async (req, res) => {
 
   const total = await query(`SELECT COUNT(*) as c FROM leads ${where}`, params);
   const today = await query(
-    `SELECT COUNT(*) as c FROM leads ${where} ${where ? 'AND' : ''} date(created_at) = date('now')`,
+    `SELECT COUNT(*) as c FROM leads ${where} ${where ? 'AND' : ''} created_at::date = CURRENT_DATE`,
     params
   );
   const thisWeek = await query(
-    `SELECT COUNT(*) as c FROM leads ${where} ${where ? 'AND' : ''} date(created_at) >= date('now', '-6 days')`,
+    `SELECT COUNT(*) as c FROM leads ${where} ${where ? 'AND' : ''} created_at::date >= CURRENT_DATE - INTERVAL '6 days'`,
     params
   );
 
   const daily = await query(
-    `SELECT date(created_at) as day, COUNT(*) as c FROM leads ${where} ${where ? 'AND' : ''} date(created_at) >= date('now', '-6 days') GROUP BY day ORDER BY day`,
+    `SELECT created_at::date as day, COUNT(*) as c FROM leads ${where} ${where ? 'AND' : ''} created_at::date >= CURRENT_DATE - INTERVAL '6 days' GROUP BY day ORDER BY day`,
     params
   );
 
