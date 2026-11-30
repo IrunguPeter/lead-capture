@@ -10,9 +10,9 @@ async function request(path: string, opts: RequestInit = {}): Promise<Response> 
 }
 
 export const sitesApi = {
-  list: () => request('/api/sites').then((r) => r.json()),
-  create: (body: any) => request('/api/sites', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json()),
-  get: (id: string) => request(`/api/sites/${id}`).then((r) => r.json()),
+  list: () => request('/sites').then((r) => r.json()),
+  create: (body: any) => request('/sites', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json()),
+  get: (id: string) => request(`/sites/${id}`).then((r) => r.json()),
 };
 
 export const leadsApi = {
@@ -22,15 +22,15 @@ export const leadsApi = {
     if (params?.q) search.set('q', params.q);
     if (params?.limit) search.set('limit', String(params.limit));
     if (params?.offset) search.set('offset', String(params.offset));
-    return request(`/api/leads?${search}`).then((r) => r.json());
+    return request(`/leads?${search}`).then((r) => r.json());
   },
-  get: (id: string) => request(`/api/leads/${id}`).then((r) => r.json()),
-  create: (body: any) => request('/api/leads', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json()),
-  delete: (id: string) => request(`/api/leads/${id}`, { method: 'DELETE' }).then((r) => r.json()),
+  get: (id: string) => request(`/leads/${id}`).then((r) => r.json()),
+  create: (body: any) => request('/leads', { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json()),
+  delete: (id: string) => request(`/leads/${id}`, { method: 'DELETE' }).then((r) => r.json()),
   export: (siteId?: string) => {
     const search = new URLSearchParams();
     if (siteId) search.set('siteId', siteId);
-    return fetch(`${API_BASE}/api/leads/export?${search}`);
+    return fetch(`${API_BASE}/leads/export?${search}`);
   },
 };
 
@@ -38,7 +38,7 @@ export const statsApi = {
   get: (siteId?: string) => {
     const search = new URLSearchParams();
     if (siteId) search.set('siteId', siteId);
-    return request(`/api/stats?${search}`).then((r) => r.json());
+    return request(`/stats?${search}`).then((r) => r.json());
   },
 };
 
