@@ -1,37 +1,52 @@
-// Lead Capture — SQLite database
-import Database from 'better-sqlite3';
-import path from 'path';
+// Lead Capture — PostgreSQL database
+import { Pool } from 'pg';
 
-const db = new Database(path.join(process.cwd(), 'leads.db'));
-db.pragma('journal_mode = WAL');
+const pool = new Pool({
+  host: process.env.PG_HOST || 'localhost',
+  port: process.env.PG_PORT || 5432,
+  user: process.env.PG_USER || 'leaduser',
+  password: process.env.PG_PASSWORD || 'leadpass',
+  database: process.env.PG_DATABASE || 'leads',
+});
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS sites (
-    id           TEXT PRIMARY KEY,
-    name         TEXT NOT NULL,
-    domain       TEXT NOT NULL,
-    widget_id    TEXT NOT NULL UNIQUE,
-    primary_color TEXT NOT NULL DEFAULT '#0a0a0a',
-    accent_color  TEXT NOT NULL DEFAULT '#c5a058',
-    created_at   TEXT NOT NULL DEFAULT (datetime('now'))
-  );
+export async function query(text, params = []) {
+  const start = Date.now();
+  const res = await pool.query(text, params);
+  const duration = Date.now() - start;
+  return res;
+}
 
-  CREATE TABLE IF NOT EXISTS leads (
-    id          TEXT PRIMARY KEY,
-    site_id     TEXT NOT NULL,
-    name        TEXT NOT NULL,
-    email       TEXT NOT NULL,
-    phone       TEXT,
-    message     TEXT,
-    source_url  TEXT,
-    user_agent  TEXT,
-    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE
-  );
+export async function init() {
+  await query(`
+    CREATE TABLE IF NOT EXISTS sites (
+      id           TEXT PRIMARY KEY,
+      name         TEXT NOT NULL,
+      domain       TEXT NOT NULL,
+      widget_id    TEXT NOT NULL UNIQUE,
+      primary_color TEXT NOT NULL DEFAULT '#0a0a0a',
+      accent_color  TEXT NOT NULL DEFAULT '#c5a058',
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
 
-  CREATE INDEX IF NOT EXISTS idx_leads_site_id ON leads(site_id);
-  CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at);
-`);
+  await query(`
+    CREATE TABLE IF NOT EXISTS leads (
+      id          TEXT PRIMARY KEY,
+      site_id     TEXT NOT NULL,
+      name        TEXT NOT NULL,
+      email       TEXT NOT NULL,
+      phone       TEXT,
+      message     TEXT,
+      source_url  TEXT,
+      user_agent  TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE
+    );
+  `);
+
+  await query(`CREATE INDEX IF NOT EXISTS idx_leads_site_id ON leads(site_id);`);
+  await query(`CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at);`);
+}
 
 function normalizeSite(row) {
   if (!row) return null;
@@ -61,4 +76,5 @@ function normalizeLead(row) {
   };
 }
 
-export { db, normalizeSite, normalizeLead };
+export { query, normalizeSite, normalizeLead };
+export default pool;

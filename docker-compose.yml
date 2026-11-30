@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: leadcapture-pg
+    environment:
+      POSTGRES_DB: leads
+      POSTGRES_USER: leaduser
+      POSTGRES_PASSWORD: leadpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - leadcapture_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leaduser -d leads"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  server:
+    build: ./server
+    container_name: leadcapture-server
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_USER: leaduser
+      PG_PASSWORD: leadpass
+      PG_DATABASE: leads
+      PORT: 5001
+    ports:
+      - "5001:5001"
+
+  client:
+    build: ./client
+    container_name: leadcapture-client
+    depends_on:
+      server:
+        condition: service_started
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE: http://localhost:5001/api
+    command: npm run dev -- --host
+
+volumes:
+  leadcapture_pgdata:

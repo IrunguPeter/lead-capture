@@ -5,7 +5,7 @@ A premium lead generation system for websites. Capture visitor leads through an 
 ## Architecture
 
 - **Frontend:** React 19 + Vite + Tailwind CSS + framer-motion + React Router
-- **Backend:** Express + SQLite (better-sqlite3, WAL mode)
+- **Backend:** Express + PostgreSQL (node-postgres, connection pool)
 - **Design:** Ink & gold palette, Playfair Display headings, Inter body
 
 ## Features
@@ -32,16 +32,47 @@ A premium lead generation system for websites. Capture visitor leads through an 
 
 ## Run locally
 
+### Option 1: Docker (recommended)
+
+Start PostgreSQL and the backend with Docker Compose:
+
 ```bash
-# Terminal 1 — backend
+# Start PostgreSQL
+docker run -d --name leadcapture-pg \
+  -e POSTGRES_DB=leads \
+  -e POSTGRES_USER=leaduser \
+  -e POSTGRES_PASSWORD=leadpass \
+  -p 5432:5432 \
+  postgres:16-alpine
+
+# Copy env and configure
 cd server
+cp .env.example .env
+# Edit .env if needed (defaults match the Docker run above)
+
+# Terminal 1 — backend
 npm install
 npm start          # http://localhost:5001
 
 # Terminal 2 — frontend
-cd client
+cd ../client
 npm install
 npm run dev        # http://localhost:5173
+```
+
+### Option 2: Local PostgreSQL
+
+Install PostgreSQL locally, create a `leads` database, then:
+
+```bash
+cd server
+cp .env.example .env
+# Update .env with your local PostgreSQL credentials
+npm install
+npm start
+cd ../client
+npm install
+npm run dev
 ```
 
 ## Widget embed
@@ -58,3 +89,14 @@ Add this to any website to display the lead capture widget.
 cd client && npm run build   # frontend → dist/
 cd server && npm start        # backend on port 5001
 ```
+
+## Environment variables (server)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| PG_HOST | localhost | PostgreSQL host |
+| PG_PORT | 5432 | PostgreSQL port |
+| PG_USER | leaduser | PostgreSQL user |
+| PG_PASSWORD | leadpass | PostgreSQL password |
+| PG_DATABASE | leads | PostgreSQL database name |
+| PORT | 5001 | API server port |
