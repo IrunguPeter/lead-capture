@@ -1,25 +1,2 @@
-type StatCardProps = {
-  label: string;
-  value: string | number;
-  delta?: string;
-  icon: React.ReactNode;
-};
-
-export function StatCard({ label, value, delta, icon }: StatCardProps) {
-  return (
-    <div className="card p-5">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          {icon}
-          <span className="text-[10px] font-body uppercase tracking-widest text-slate">{label}</span>
-        </div>
-        {delta && (
-          <span className={`text-[10px] font-body uppercase tracking-widest ${delta.startsWith('-') ? 'text-red-600' : 'text-gold'}`}>
-            {delta}
-          </span>
-        )}
-      </div>
-      <div className="font-display font-light text-[2.5rem] leading-none mb-1">{value}</div>
-    </div>
-  );
-}
+type StatCardProps = { label:string; value:string|number; delta?:string; icon:React.ReactNode; detail?:string };
+export function StatCard({ label, value, delta, icon, detail }:StatCardProps) { return <div className="card group p-5 transition-all hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-soft"><div className="mb-7 flex items-center justify-between"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-bone text-slate group-hover:bg-gold/15 group-hover:text-gold">{icon}</div>{delta && <span className="mono text-[10px] text-gold">{delta}</span>}</div><div className="font-display text-[2.8rem] leading-none tracking-[-.06em]">{value}</div><div className="mt-2 flex items-center justify-between"><span className="text-[10px] font-body uppercase tracking-[.16em] text-slate">{label}</span>{detail && <span className="text-[10px] text-slate">{detail}</span>}</div></div>; }

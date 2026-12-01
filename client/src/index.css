@@ -1,53 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
 @layer base {
-  html { scroll-behavior: smooth; }
-  body {
-    @apply bg-paper text-ink antialiased selection:bg-gold selection:text-ink;
-    overflow-x: hidden;
-  }
-  * { box-sizing: border-box; }
-  ::selection { background: #c5a058; color: #0a0a0a; }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
-  a { color: inherit; text-decoration: none; }
-  button, input, select, textarea { font: inherit; }
-  button { cursor: pointer; background: none; border: none; }
-  :focus-visible { outline: 2px solid #c5a058; outline-offset: 2px; }
+ html { scroll-behavior:smooth; } body { @apply bg-paper text-ink antialiased; overflow-x:hidden; } * { box-sizing:border-box; } ::selection { background:#c5a058; color:#0a0a0a; } h1,h2,h3,h4 { font-family:var(--font-display); letter-spacing:-.035em; } a { color:inherit; text-decoration:none; } button,input,select,textarea { font:inherit; } button { cursor:pointer; background:none; border:0; } :focus-visible { outline:2px solid #c5a058; outline-offset:3px; }
 }
-
 @layer components {
-  .container {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-  }
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-none border border-ink bg-ink text-paper font-body text-sm uppercase tracking-widest py-4 px-8 transition-all duration-200 active:scale-[0.97];
-  }
-  .btn--ghost {
-    @apply border-transparent bg-transparent text-ink hover:bg-bone active:scale-[0.97];
-  }
-  .btn--gold {
-    @apply border-gold bg-gold text-ink hover:bg-gold-dark active:scale-[0.97];
-  }
-  .input {
-    @apply w-full border border-slate/30 bg-paper text-ink font-body text-sm py-3.5 px-4 placeholder-slate/40 transition-colors focus:border-gold focus:ring-1 focus:ring-gold;
-  }
-  .label {
-    @apply block text-xs font-body uppercase tracking-widest text-slate mb-1.5 leading-none;
-  }
-  .section { @apply py-[4.5rem] px-6; }
-  .heading-sm { @apply text-sm font-body uppercase tracking-widest text-slate mb-3 leading-none; }
-  .price { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-  .card {
-    @apply border border-slate/20 bg-paper overflow-hidden;
-  }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-hide::-webkit-scrollbar { display: none; }
+ .container { width:100%; max-width:1240px; margin:0 auto; padding:0 1.5rem; }
+ .btn { @apply inline-flex items-center justify-center gap-2 border border-ink px-7 py-3.5 text-xs font-body uppercase tracking-[.16em] transition-all duration-200 active:scale-[.98]; }
+ .btn--ghost { @apply border-transparent bg-transparent text-ink hover:bg-bone; } .btn--gold { @apply border-gold bg-gold text-ink hover:bg-gold-dark; }
+ .input { @apply w-full border border-slate/25 bg-paper px-4 py-3.5 text-sm text-ink placeholder-slate/45 transition-colors focus:border-gold focus:ring-1 focus:ring-gold; }
+ .label { @apply mb-2 block text-[10px] font-body uppercase tracking-[.18em] text-slate; } .card { @apply overflow-hidden border border-ink/10 bg-paper; }
+ .eyebrow { @apply flex items-center gap-2 text-[10px] font-body uppercase tracking-[.2em] text-slate; } .eyebrow::before { content:''; @apply h-1.5 w-1.5 rounded-full bg-gold; }
+ .nav-link { @apply flex items-center gap-2 px-4 py-2 text-[11px] font-body uppercase tracking-[.14em] text-slate transition-colors hover:text-ink; } .nav-link--active { @apply bg-bone font-semibold text-ink; }
+ .status-dot { @apply inline-block h-1.5 w-1.5 rounded-full bg-gold; } .mono { font-family:'DM Mono',monospace; } .shadow-soft { box-shadow:0 18px 40px -22px rgba(10,10,10,.35); }
 }

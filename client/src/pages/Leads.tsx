@@ -100,7 +100,7 @@ export function Leads() {
                       <td className="py-4 pl-4 text-sm text-ink">{l.email}</td>
                       <td className="py-4 pl-4 text-sm text-slate">{l.phone || '—'}</td>
                       <td className="py-4 pl-4 text-sm text-slate">
-                        {l.sourceUrl ? new URL(l.sourceUrl).hostname : '—'}
+                        {l.sourceUrl ? (() => { try { return new URL(l.sourceUrl).hostname; } catch { return 'Direct'; } })() : '—'}
                       </td>
                       <td className="py-4 pl-4 text-sm text-slate">{formatDate(l.createdAt)}</td>
                       <td className="py-4 pl-4">

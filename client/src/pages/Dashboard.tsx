@@ -1,115 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Truck, Mail, Phone, Clock } from 'lucide-react';
-import { statsApi, leadsApi } from '../lib/api';
+import { ArrowUpRight, Inbox, Layers3, Mail, MousePointerClick, Plus, RefreshCw, Users } from 'lucide-react';
+import { statsApi, leadsApi, type Lead, type Stats } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { StatCard } from '../components/StatCard';
 
+const emptyStats: Stats = { total: 0, today: 0, thisWeek: 0, daily: [] };
+const sourceName = (url?: string) => { if (!url) return 'Direct'; try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'Direct'; } };
+
 export function Dashboard() {
-  const [stats, setStats] = useState<{ total: number; today: number; thisWeek: number; daily: Array<{ day: string; c: number }> }>({ total: 0, today: 0, thisWeek: 0, daily: [] });
-  const [recentLeads, setRecentLeads] = useState<Array<any>>([]);
+  const [stats, setStats] = useState<Stats>(emptyStats);
+  const [recentLeads, setRecentLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const load = async () => {
-      const [s, l] = await Promise.all([statsApi.get(), leadsApi.list({ limit: 6 })]);
-      setStats(s);
-      setRecentLeads(l.leads);
-      setLoading(false);
-    };
-    load();
-  }, []);
-
-  if (loading) {
-    return (
-      <section className="pt-22 pb-32 px-6">
-        <div className="container max-w-3xl text-center">
-          <p className="font-body text-sm text-slate">Loading…</p>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="pt-22 pb-32 px-6">
-      <div className="container">
-        <div className="flex items-center justify-between mb-10">
-          <div>
-            <h2 className="font-display font-light text-[2rem] md:text-[2.5rem] leading-tight mb-1 tracking-tighter uppercase">
-              Dashboard
-            </h2>
-            <p className="font-body text-sm text-slate">Your leads at a glance.</p>
-          </div>
-          <Link to="/sites" className="btn--ghost px-6 py-2.5 text-xs">
-            Manage sites
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-12">
-          <StatCard label="Total leads" value={stats.total} icon={<Truck size={18} strokeWidth={2} />} />
-          <StatCard label="Today" value={stats.today} delta="+12%" icon={<Mail size={18} strokeWidth={2} />} />
-          <StatCard label="This week" value={stats.thisWeek} delta="+8%" icon={<Phone size={18} strokeWidth={2} />} />
-          <StatCard label="Conversion rate" value="3.2%" icon={<Clock size={18} strokeWidth={2} />} />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 card p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="font-display font-light text-lg tracking-tighter uppercase">Recent leads</h3>
-              <Link to="/leads" className="text-[10px] font-body uppercase tracking-widest text-gold hover:text-gold-dark">
-                View all →
-              </Link>
-            </div>
-            <div className="overflow-hidden">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate/10">
-                    <th className="py-3 pl-4 text-[10px] font-body uppercase tracking-widest text-slate">Name</th>
-                    <th className="py-3 pl-4 text-[10px] font-body uppercase tracking-widest text-slate">Email</th>
-                    <th className="py-3 pl-4 text-[10px] font-body uppercase tracking-widest text-slate">Source</th>
-                    <th className="py-3 pl-4 text-[10px] font-body uppercase tracking-widest text-slate">Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentLeads.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-10 text-center text-slate">No leads yet.</td>
-                    </tr>
-                  ) : (
-                    recentLeads.map((l) => (
-                      <tr key={l.id} className="border-b border-slate/10 hover:bg-bone transition-colors">
-                        <td className="py-3 pl-4">
-                          <div className="font-display font-light text-sm tracking-tighter uppercase">{l.name}</div>
-                        </td>
-                        <td className="py-3 pl-4 text-sm text-slate">{l.email}</td>
-                        <td className="py-3 pl-4 text-sm text-slate">
-                          {l.sourceUrl ? new URL(l.sourceUrl).hostname : '—'}
-                        </td>
-                        <td className="py-3 pl-4 text-sm text-slate">{formatDate(l.createdAt)}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="lg:col-span-1 card p-6">
-            <h3 className="font-display font-light text-lg tracking-tighter uppercase mb-6">Activity</h3>
-            <div className="space-y-4">
-              {stats.daily.map((d) => (
-                <div key={d.day} className="flex items-center gap-3">
-                  <span className="w-20 text-[10px] font-body uppercase tracking-widest text-slate">{new Date(d.day).toLocaleDateString('en-US', { weekday: 'short' })}</span>
-                  <div className="flex-1 h-2 bg-slate/10 rounded-none overflow-hidden">
-                    <div className="h-full bg-gold" style={{ width: `${Math.max(20, (d.c / Math.max(1, ...stats.daily.map((x) => x.c)))) * 100}%` }} />
-                  </div>
-                  <span className="w-8 text-right text-[10px] font-mono text-ink">{d.c}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  const [error, setError] = useState('');
+  const load = async () => { setLoading(true); setError(''); try { const [s, l] = await Promise.all([statsApi.get(), leadsApi.list({ limit: 6 })]); setStats(s); setRecentLeads(l.leads); } catch { setError('We could not load your workspace right now.'); } finally { setLoading(false); } };
+  useEffect(() => { load(); }, []);
+  const peak = useMemo(() => Math.max(1, ...stats.daily.map(d => d.c)), [stats.daily]);
+  const chart = stats.daily.length ? stats.daily : [...Array(7)].map((_, i) => ({ day: String(i), c: 0 }));
+  return <section className="pb-24 pt-12 md:pt-16"><div className="container">
+    <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><div className="eyebrow mb-4">Workspace overview</div><h1 className="max-w-2xl text-[2.65rem] font-normal leading-[.98] md:text-[4.7rem]">Turn interest into<br /><em className="text-gold">a next step.</em></h1><p className="mt-5 max-w-md text-sm leading-6 text-slate">Your lead pipeline, distilled. See what is moving, what needs attention, and where your next conversation is waiting.</p></div><div className="flex gap-3"><button className="btn btn--ghost !px-4" onClick={load} aria-label="Refresh dashboard"><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /> Refresh</button><Link to="/widget" className="btn btn--gold !px-5"><Plus size={15} /> Add capture point</Link></div></div>
+    {error && <div className="mb-6 border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+    {loading ? <div className="grid gap-4 md:grid-cols-4">{[1, 2, 3, 4].map(i => <div key={i} className="h-40 animate-pulse bg-bone" />)}</div> : <>
+      <div className="mb-10 grid gap-4 md:grid-cols-4"><StatCard label="Total leads" value={stats.total} icon={<Users size={16} />} detail="all time" /><StatCard label="Captured today" value={stats.today} delta={stats.today > 0 ? 'ACTIVE' : 'QUIET'} icon={<Mail size={16} />} detail="since midnight" /><StatCard label="This week" value={stats.thisWeek} icon={<Inbox size={16} />} detail="last 7 days" /><StatCard label="Capture points" value="—" icon={<MousePointerClick size={16} />} detail="connect a site" /></div>
+      <div className="grid gap-5 lg:grid-cols-[1.45fr_.85fr]"><div className="card p-6 md:p-8"><div className="mb-8 flex items-start justify-between"><div><div className="eyebrow mb-3">Signal report</div><h2 className="text-2xl font-normal">Lead activity</h2><p className="mt-1 text-xs text-slate">The last seven days at a glance.</p></div><Layers3 size={20} className="text-gold" /></div><div className="flex h-52 items-end gap-2 border-b border-ink/10">{chart.map((day, i) => <div key={day.day + i} className="group flex h-full flex-1 flex-col items-center justify-end gap-2"><span className="opacity-0 mono text-[10px] text-gold transition-opacity group-hover:opacity-100">{day.c}</span><div className={`w-full max-w-12 bg-gold transition-all group-hover:bg-ink ${day.c === 0 ? 'opacity-15' : ''}`} style={{ height: `${Math.max(day.c ? 10 : 3, (day.c / peak) * 100)}%` }} /><span className="pb-3 text-[10px] uppercase text-slate">{stats.daily.length ? new Date(day.day).toLocaleDateString('en-US', { weekday: 'short' }) : '—'}</span></div>)}</div><div className="mt-5 flex justify-between text-[10px] uppercase tracking-[.16em] text-slate"><span>Quiet days are still data.</span><span className="text-ink">Peak: {peak}</span></div></div><div className="card flex flex-col justify-between bg-ink p-6 text-paper md:p-8"><div><div className="eyebrow mb-8 text-paper/60">Keep momentum</div><h2 className="max-w-xs text-3xl font-normal leading-tight">Make it easy to say hello.</h2><p className="mt-4 max-w-xs text-sm leading-6 text-paper/60">Build a capture widget and place it on your site in minutes.</p></div><Link to="/widget" className="mt-12 flex items-center justify-between border-t border-paper/20 pt-4 text-[11px] uppercase tracking-[.16em] text-gold">Open widget builder <ArrowUpRight size={16} /></Link></div></div>
+      <div className="mt-5 card"><div className="flex items-center justify-between border-b border-ink/10 p-6"><div><div className="eyebrow mb-3">Inbox</div><h2 className="text-2xl font-normal">Recent leads</h2></div><Link to="/leads" className="flex items-center gap-2 text-[10px] uppercase tracking-[.16em] text-gold">View all <ArrowUpRight size={14} /></Link></div>{recentLeads.length === 0 ? <div className="p-12 text-center"><div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-bone"><Inbox size={19} className="text-slate" /></div><h3 className="font-display text-xl">Your next lead starts here.</h3><p className="mx-auto mt-2 max-w-sm text-sm text-slate">Connect a widget to start turning curious visitors into conversations.</p><Link to="/widget" className="btn btn--gold mt-6">Build a widget</Link></div> : <div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left"><thead><tr className="border-b border-ink/10 text-[10px] uppercase tracking-[.16em] text-slate"><th className="px-6 py-4 font-normal">Contact</th><th className="px-6 py-4 font-normal">Source</th><th className="px-6 py-4 font-normal">Received</th><th className="px-6 py-4 font-normal" /></tr></thead><tbody>{recentLeads.map(lead => <tr key={lead.id} className="border-b border-ink/5 transition-colors last:border-0 hover:bg-bone"><td className="px-6 py-4"><div className="font-medium">{lead.name}</div><div className="mt-1 text-xs text-slate">{lead.email}</div></td><td className="px-6 py-4 text-sm text-slate">{sourceName(lead.sourceUrl)}</td><td className="px-6 py-4 text-sm text-slate">{formatDate(lead.createdAt)}</td><td className="px-6 py-4 text-right"><Link to={`/leads/${lead.id}`} className="text-[10px] uppercase tracking-[.16em] text-gold">Open →</Link></td></tr>)}</tbody></table></div>}</div>
+    </>}</div></section>;
 }

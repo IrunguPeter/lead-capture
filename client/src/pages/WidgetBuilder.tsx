@@ -16,7 +16,6 @@ export function WidgetBuilder() {
   const [selectedSite, setSelectedSite] = useState<string | null>(null);
   const [theme, setTheme] = useState('ink');
   const [position, setPosition] = useState<'bottom-right' | 'bottom-left'>('bottom-right');
-  [THEMES];
   const [headline, setHeadline] = useState('Get in touch');
   const [subhead, setSubhead] = useState('We’ll get back to you within 24 hours.');
   const [cta, setCta] = useState('Send message');
@@ -24,7 +23,7 @@ export function WidgetBuilder() {
   const [embedCode, setEmbedCode] = useState('');
 
   useEffect(() => {
-    sitesApi.list().then((s) => setSites(s));
+    sitesApi.list().then((s) => { setSites(s); if (s[0]) setSelectedSite(s[0].id); });
   }, []);
 
   useEffect(() => {
@@ -87,7 +86,7 @@ export function WidgetBuilder() {
                     className={`flex-1 h-12 rounded-none border transition-colors ${theme === t.id ? `border-gold bg-gold/10` : 'border-slate/20 hover:border-ink'}`}
                     style={{ backgroundColor: theme === t.id ? t.primary : 'transparent' }}
                   >
-                    <span className="text-[10px] font-body uppercase tracking-widest ${theme === t.id ? 'text-ink' : 'text-slate'}">{t.name}</span>
+                    <span className={`text-[10px] font-body uppercase tracking-widest ${theme === t.id ? 'text-ink' : 'text-slate'}`}>{t.name}</span>
                   </button>
                 ))}
               </div>
@@ -181,7 +180,7 @@ function WidgetPreview({ theme, position, headline, subhead, cta }: any) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex items-end justify-end h-full p-6">
+    <div className={`flex items-end h-full p-6 ${position === 'bottom-right' ? 'justify-end' : 'justify-start'}`}>
       {/* Floating button */}
       <button
         onClick={() => setOpen(true)}
